@@ -247,6 +247,7 @@
   .sk .tile span { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
   .sk .tile b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
   .sk .esec { border-radius: 12px; background: var(--color-raised); }
+  .sk .esec > h4 .sc { margin-left: 8px; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); vertical-align: 1px; }
   .sk .esec > h4 { font-size: 13px; font-weight: 600; letter-spacing: -.005em; }
   .sk .sbox { border-radius: 12px; }
   .sk .lg, .sk .pk img, .sk .bbox h3.bt img { border-radius: 8px; }
@@ -611,7 +612,7 @@ const dash = (() => {
     l.appendChild(link(r)); if (tags && r.marka) l.appendChild(el('span', 'pill', r.marka));
     t.appendChild(l); t.appendChild(ePills([r])); d.appendChild(t); return d;
   };
-  const eSec = (title) => { const s = el('div', 'esec'); s.appendChild(el('h4', '', title)); s.body = el('div', 'escr'); s.appendChild(s.body); return s; };
+  const eSec = (title, n) => { const s = el('div', 'esec'); const h = el('h4', '', title); h.appendChild(el('span', 'sc', String(n))); s.appendChild(h); s.body = el('div', 'escr'); s.appendChild(s.body); return s; };
   const eMed = (v) => { if (!v.length) return null; const s = v.slice().sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
   dash.draw('e-baslik', (e) => { e.textContent = 'Banka Bazında Kampanyalar'; });
   dash.draw('e-secici', (e) => {
@@ -633,12 +634,12 @@ const dash = (() => {
     [[core.length, 'kampanya (kazanım hariç)'], [pf(Math.round(pay * 10) / 10), 'sektördeki payı'], [gm == null ? dash_ : pf(Math.round(gm * 10) / 10), 'medyan getiri' + (gd == null ? '' : ' · diğer bankalar ' + pf(Math.round(gd * 10) / 10))], [brands.size, 'farklı marka'], [mt ? mt + ' taksit' : dash_, 'en yüksek taksit']]
       .forEach(([v, l]) => { const t = el('div', 'tile'); t.appendChild(el('b', '', String(v))); t.appendChild(el('span', '', l)); tl2.appendChild(t); });
     box.appendChild(tl2);
-    const s1 = eSec('Sektör Kampanyaları');
+    const s1 = eSec('Sektör Kampanyaları', sekt.length);
     if (!sekt.length) s1.body.appendChild(el('p', 'empty', 'Sektör geneli kampanya yok')); else sekt.slice().sort(eSrt).forEach((r) => s1.body.appendChild(eRow(r, false)));
     const grp = new Map(); markaRows.forEach((r) => { const k = r.marka || r.baslik; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(r); });
     const gl = [...grp.entries()].map(([m, rs]) => ({ m, rs, g: Math.max(-1, ...rs.map((r) => (r.og == null ? -1 : r.og))), ts: Math.max(0, ...rs.map((r) => r.ts || 0)), kd: Math.min(...rs.map((r) => ORD[r.kademe || '']) ) }))
       .sort((a, c) => a.kd - c.kd || c.g - a.g || c.ts - a.ts || a.m.localeCompare(c.m, 'tr'));
-    const s2 = eSec('Marka Kampanyaları');
+    const s2 = eSec('Marka Kampanyaları', markaRows.length);
     if (!gl.length) s2.body.appendChild(el('p', 'empty', 'Marka kampanyası yok'));
     gl.forEach((x) => {
       const d = el('details', 'bli brand'), sm = el('summary', 'top'), nm = el('span', 'nm');
@@ -647,12 +648,12 @@ const dash = (() => {
       const body = el('div', 'bbody'); x.rs.slice().sort(eSrt).forEach((r) => { const q = el('div', 'bli2'); const l = el('div'); l.appendChild(link(r)); q.appendChild(l); q.appendChild(ePills([r])); body.appendChild(q); });
       d.appendChild(body); s2.body.appendChild(d);
     });
-    const s3 = eSec('Diğer Kampanyalar');
+    const s3 = eSec('Diğer Kampanyalar', diger.length);
     const present = TAGS.filter((t) => diger.some((r) => has(r, t)));
     if (ST.dt !== 'Tümü' && present.indexOf(ST.dt) < 0) ST.dt = 'Tümü';
     if (diger.length) {
       const f = el('div', 'efil');
-      ['Tümü'].concat(present).forEach((t) => { const n = t === 'Tümü' ? diger.length : diger.filter((r) => has(r, t)).length; const bt = el('button', 'chip' + (ST.dt === t ? ' on' : ''), t + ' (' + n + ')'); bt.type = 'button'; bt.onclick = () => { ST.dt = t; dash.draw('e-secici'); }; f.appendChild(bt); });
+      present.forEach((t) => { const n = diger.filter((r) => has(r, t)).length; const bt = el('button', 'chip' + (ST.dt === t ? ' on' : ''), t + ' (' + n + ')'); bt.type = 'button'; bt.onclick = () => { ST.dt = ST.dt === t ? 'Tümü' : t; dash.draw('e-secici'); }; f.appendChild(bt); });
       s3.insertBefore(f, s3.body);
       diger.filter((r) => ST.dt === 'Tümü' || has(r, ST.dt)).sort(eSrt).forEach((r) => s3.body.appendChild(eRow(r, true)));
     } else s3.body.appendChild(el('p', 'empty', 'Bu bankada etiketli kampanya yok'));
