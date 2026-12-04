@@ -415,7 +415,7 @@ const dash = (() => {
 /*LOGOS*/
   const BANKS = ['Ziraat', 'Garanti', 'İş Bankası', 'Yapı Kredi', 'Akbank', 'QNB', 'Vakıfbank', 'Halkbank'];
   const PROG = { Ziraat: 'Bankkart', Akbank: 'Axess', Garanti: 'Bonus', Halkbank: 'Paraf', 'İş Bankası': 'Maximum', QNB: 'QNB', Vakıfbank: 'World', 'Yapı Kredi': 'World' };
-  const ST = { eb: 'Ziraat', dt: 'Tümü', sektor: 'Giyim & Ayakkabı', banka: '', kitle: '', tip: '', odul: '', q: '', sort: 'banka', dir: 1 };
+  const ST = { eb: 'Ziraat', dt: 'Tümü', ms: 'luks', sektor: 'Giyim & Ayakkabı', banka: '', kitle: '', tip: '', odul: '', q: '', sort: 'banka', dir: 1 };
   const ALL = ['sol-baslik', 'sol-icerik', 'sag-baslik', 'sag-icerik', 'sektor-sec', 'ozet-baslik', 'ozet-baslik-satiri', 'ozet-satirlari', 'e-baslik', 'e-secici', 'kampanya-baslik', 'f-banka', 'f-kitle', 'f-tip', 'f-odul', 'kampanya-sayi', 'kampanya-baslik-satiri', 'kampanya-tablo'];
   const pickS = (s) => { ST.sektor = s; ST.banka = ''; ST.kitle = ''; ST.tip = ''; ST.odul = ''; ST.q = ''; ST.dt = 'Tümü'; const q = document.getElementById('f-q'); if (q) q.value = ''; ALL.forEach((n) => dash.draw(n)); };
   const LIST = ['f-banka', 'f-kitle', 'f-tip', 'f-odul', 'kampanya-sayi', 'kampanya-baslik-satiri', 'kampanya-tablo'];
@@ -638,8 +638,14 @@ const dash = (() => {
     if (!sekt.length) s1.body.appendChild(el('p', 'empty', 'Sektör geneli kampanya yok')); else sekt.slice().sort(eSrt).forEach((r) => s1.body.appendChild(eRow(r, false)));
     const grp = new Map(); markaRows.forEach((r) => { const k = r.marka || r.baslik; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(r); });
     const gl = [...grp.entries()].map(([m, rs]) => ({ m, rs, g: Math.max(-1, ...rs.map((r) => (r.og == null ? -1 : r.og))), ts: Math.max(0, ...rs.map((r) => r.ts || 0)), kd: Math.min(...rs.map((r) => ORD[r.kademe || '']) ) }))
-      .sort((a, c) => a.kd - c.kd || c.g - a.g || c.ts - a.ts || a.m.localeCompare(c.m, 'tr'));
+      .map((x) => ({ ...x, mo: Math.max(0, ...x.rs.map((r) => maxOdul(r) || 0)) }))
+      .sort((a, c) => (ST.ms === 'odul' ? c.mo - a.mo : ST.ms === 'taksit' ? c.ts - a.ts : 0) || a.kd - c.kd || c.g - a.g || c.ts - a.ts || a.m.localeCompare(c.m, 'tr'));
     const s2 = eSec('Marka Kampanyaları', markaRows.length);
+    if (gl.length > 1) {
+      const sf = el('div', 'efil');
+      [['luks', 'Lüks segment'], ['odul', 'Ödül tutarı'], ['taksit', 'Taksit']].forEach(([k, t]) => { const bt = el('button', 'chip' + (ST.ms === k ? ' on' : ''), t); bt.type = 'button'; bt.title = k === 'luks' ? 'A → B → C segment sırası' : k === 'odul' ? 'En yüksek ödül tutarından en düşüğe; ödülsüzler lüks sırasında' : 'En yüksek taksitten en düşüğe; taksitsizler lüks sırasında'; bt.onclick = () => { ST.ms = k; dash.draw('e-secici'); }; sf.appendChild(bt); });
+      s2.insertBefore(sf, s2.body);
+    }
     if (!gl.length) s2.body.appendChild(el('p', 'empty', 'Marka kampanyası yok'));
     gl.forEach((x) => {
       const d = el('details', 'bli brand'), sm = el('summary', 'top'), nm = el('span', 'nm');
