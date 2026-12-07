@@ -145,14 +145,8 @@
   .sk .ikili .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sk .stat em { font-style: normal; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); display: block; }
   .sk .up { color: var(--color-ok); } .sk .down { color: var(--color-bad); }
+  .sk .stat .st-ek { font-size: 12px; color: var(--color-fg-muted); line-height: 1.4; }
   .sk .kutu-not { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-  .sk .oneri { border: 1px solid var(--accent-line); border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
-  .sk .oneri .oh { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-  .sk .oneri ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-  .sk .oneri li { position: relative; padding-left: 16px; font-size: 13px; line-height: 1.55; }
-  .sk .oneri li::before { content: "›"; position: absolute; left: 3px; top: 0; color: var(--accent); font-weight: 700; }
-  .sk .oneri li.iyi::before { content: "✓"; left: 1px; font-size: 12px; color: var(--color-ok); }
-  .sk .oneri li b { font-weight: 600; }
   
   /* ---- v3: modern SaaS görünümü (Inter, lacivert, tek vurgu: teal) ---- */
   .sk, .sk button, .sk select, .sk input { font-family: 'Inter', var(--font-anthropic-sans), system-ui, sans-serif; }
@@ -798,7 +792,7 @@ const dash = (() => {
     const step = (t) => { const p = Math.min(1, (t - t0) / dur); node.textContent = p < 1 ? txt.replace(tok, fmt(to * (1 - Math.pow(1 - p, 3)))) : txt; if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
-  const stat = (lab, val, sub, cls, icon) => {
+  const stat = (lab, val, sub, cls, icon, extra) => {
     const d = el('div', 'stat'), top = el('div', 'st-top'), ic = el('div', 'ico');
     ic.appendChild(IC(icon || 'tags')); top.appendChild(ic); top.appendChild(el('span', 'lab', lab)); d.appendChild(top);
     const b = el('b', '', val); d.appendChild(b); const sp = /^(.*) \| (.*)$/.exec(String(val)); if (sp) { b.textContent = ''; b.appendChild(document.createTextNode(sp[1] + ' ')); b.appendChild(el('span', 'bar', '|')); b.appendChild(document.createTextNode(' ' + sp[2])); } else countUp(b, String(val));
@@ -808,6 +802,7 @@ const dash = (() => {
       else f.appendChild(el('em', cls || '', sub));
       d.appendChild(f);
     }
+    if (extra) d.appendChild(el('div', 'st-ek', extra));
     return d;
   };
   const ayVeri = () => {
@@ -817,6 +812,7 @@ const dash = (() => {
     return { cur, prev };
   };
   const marks = (rows) => { const s = new Set(); rows.forEach((r) => { if (r.marka) s.add(r.marka); }); return s; };
+  const bp = (lab, txt) => { const p = el('p', ''); p.appendChild(el('strong', '', lab)); p.appendChild(document.createTextNode(' ' + txt + '.')); return p; };
   const listTxt = (a, n) => a.slice(0, n).join(', ') + (a.length > n ? ' +' + (a.length - n) : '');
   dash.draw('sol-baslik', (e) => { e.textContent = 'Genel Durum: ' + ST.sektor; });
   dash.draw('sol-icerik', (e) => {
@@ -829,17 +825,15 @@ const dash = (() => {
     const g = med2(cur.filter((r) => r.og != null).map((r) => r.og));
     const mk = cur.filter((r) => r.kapsam === 'Marka').length;
     const st = el('div', 'stats');
-    st.appendChild(stat('Aktif kampanya', nf(cur.length), prev.length ? `${PM.ad} ${prev.length} (${dl(cur.length, prev.length)})` : PM.da + ' yok', cur.length >= prev.length ? 'up' : 'down', 'tags'));
+    st.appendChild(stat('Aktif kampanya', nf(cur.length), prev.length ? `${PM.ad} ${prev.length} (${dl(cur.length, prev.length)})` : PM.da + ' yok', cur.length >= prev.length ? 'up' : 'down', 'tags', `${nf(mk)} marka kampanyası · ${nf(cur.length - mk)} sektör geneli`));
     st.appendChild(stat('Farklı marka', nf(mc.size), prev.length ? `${PM.ad} ${mp.size} (${dl(mc.size, mp.size)})` : '', undefined, 'store'));
     st.appendChild(stat('Medyan birim getiri', g == null ? dash_ : pf(Math.round(10 * g) / 10), 'tüm bankalar', undefined, 'percent'));
     st.appendChild(stat('En çok kampanyası olan banka', lead ? `${lead[0]} | ${lead[1]}` : dash_, '', undefined, 'trophy'));
-    const p1 = el('p', '', `${nf(mk)} kampanya belirli bir markaya özel, ${nf(cur.length - mk)} tanesi sektör geneli veya genel.` + (lead ? ` En çok kampanya ${lead[0]} bankasında.` : ''));
-    const kids = [st, p1];
+    const kids = [st];
     if (prev.length) {
-      kids.push(el('p', '', PM.a + ' göre yeni markalar: ' + (yeni.length ? listTxt(yeni, 6) : 'yok') + '.'));
-      kids.push(el('p', '', PM.da + ' olup ' + PM.cta + ' olmayan markalar: ' + (cikan.length ? listTxt(cikan, 6) : 'yok') + '.'));
+      kids.push(bp(PM.a + ' göre yeni markalar:', yeni.length ? listTxt(yeni, 6) : 'yok'));
+      kids.push(bp(PM.da + ' olup ' + PM.cta + ' olmayan markalar:', cikan.length ? listTxt(cikan, 6) : 'yok'));
     }
-    kids.push(el('p', 'kutu-not', PM.not));
     e.replaceChildren(...kids);
   });
   dash.draw('sag-baslik', (e) => { e.textContent = 'Ziraat Bankası\'nın Durumu'; });
@@ -863,38 +857,12 @@ const dash = (() => {
     st.appendChild(stat('Medyan getiri: Ziraat', gz == null ? dash_ : pf(Math.round(10 * gz) / 10), gd == null ? '' : `diğer bankalar ${pf(Math.round(10 * gd) / 10)}`, undefined, 'trending-up'));
     st.appendChild(stat('Marka: Ziraat / diğer', `${zm.size} / ${diger.size}`, sadece.length ? `${sadece.length} markada yalnız Ziraat` : '', undefined, 'layers'));
     const kids = [st];
-    if (k) { const t = el('span', 'tier ' + (k.durum === 'Önde' ? 'A' : k.durum === 'Geride' ? 'B' : 'C'), k.durum); t.style.padding = '1px 8px'; const p = el('p', ''); p.appendChild(document.createTextNode('Bu sektörde Ziraat: ')); p.appendChild(t); p.appendChild(document.createTextNode('')); kids.push(p); }
-    else kids.push(el('p', 'muted', mass.length < 10 ? 'Sektörde 10\'dan az herkese açık kampanya var, Önde/Geride etiketi verilmiyor.' : 'Etiket yok.'));
-    kids.push(el('p', '', 'Ziraat\'te olmayıp en az iki başka bankada kampanyası olan markalar (üst segmentten başlayarak): ' + (eksik.length ? listTxt(eksik.map(([m, b]) => `${m} (${b.size})`), 6) : 'yok') + '.'));
-    // ---- öneri: veriden kural tabanlı ----
-    {
-      const mx = (rows, f) => rows.reduce((b, r) => { const v = f(r) || 0; return v > b.v ? { v, banka: r.banka } : b; }, { v: 0, banka: null });
-      const zo = mx(zr, maxOdul), ro = mx(dr, maxOdul), zt = mx(zr, (r) => r.ts), rt = mx(dr, (r) => r.ts);
-      const op = [], iyi = [];
-      const B = (t) => { const s = el('b', '', t); return s; };
-      const li = (cls, parts) => { const x = el('li', cls); parts.forEach((p) => x.appendChild(typeof p === 'string' ? document.createTextNode(p) : p)); return x; };
-      if (ro.v > 0 && zo.v === 0) op.push([1, li('', ['Ödül: Ziraat\'te TL ödüllü kampanya yok; rakiplerde en yüksek ödül tavanı ', B(nf(ro.v) + ' TL'), ' (' + ro.banka + ').'])]);
-      else if (ro.v >= 1.25 * zo.v && zo.v > 0) op.push([1, li('', ['Ödül: tavan rakiplerin gerisinde. Ziraat ', B(nf(zo.v) + ' TL'), ', en yüksek ', B(nf(ro.v) + ' TL'), ' (' + ro.banka + '). Ödül tavanı gözden geçirilebilir.'])]);
-      else if (zo.v > ro.v) iyi.push(li('iyi', ['Ödül tavanında Ziraat önde: ', B(nf(zo.v) + ' TL'), ro.v ? ' (rakiplerde en yüksek ' + nf(ro.v) + ' TL).' : '.']));
-      if (eksik.length) {
-        const top = eksik.slice(0, 3).map(([m, b]) => m + ' (' + b.size + ' banka)');
-        op.push([2, li('', ['Marka: Ziraat\'te olmayıp birden çok rakipte bulunan ', B(top.join(', ')), eksik.length > 3 ? ' ve ' + (eksik.length - 3) + ' marka daha için' : ' için', ' kampanya açılması değerlendirilebilir.'])]);
-      }
-      if (rt.v > 0 && zt.v === 0) op.push([3, li('', ['Taksit: Ziraat\'te taksit kampanyası yok; rakiplerde en çok ', B(rt.v + ' taksit'), ' (' + rt.banka + ').'])]);
-      else if (rt.v > zt.v && zt.v > 0) op.push([3, li('', ['Taksit: Ziraat en çok ', B(zt.v + ' taksit'), ' sunuyor, rakiplerde ', B(rt.v + ' taksit'), ' (' + rt.banka + ') var.'])]);
-      else if (zt.v > rt.v) iyi.push(li('iyi', ['Taksitte Ziraat önde: ', B(zt.v + ' taksit'), rt.v ? ' (rakiplerde en çok ' + rt.v + ').' : '.']));
-      if (gz != null && gd != null && gz < 0.9 * gd) op.push([4, li('', ['Getiri: medyan birim getiri rakiplerin altında (Ziraat ', B(pf(Math.round(10 * gz) / 10)), ', diğer bankalar ' + pf(Math.round(10 * gd) / 10) + ').'])]);
-      else if (gz != null && gd != null && gz >= 1.1 * gd) iyi.push(li('iyi', ['Medyan getiride Ziraat önde: ', B(pf(Math.round(10 * gz) / 10)), ' (diğer bankalar ' + pf(Math.round(10 * gd) / 10) + ').']));
-      if (payP != null && mass.length >= 10 && payP - pay >= 3) op.push([5, li('', ['Pay: Ziraat\'in payı ' + PM.a + ' göre ' + (Math.round(10 * (payP - pay)) / 10).toString().replace('.', ',') + ' puan düştü; kampanya sayısı izlenmeli.'])]);
-      if (sadece.length) iyi.push(li('iyi', [B(sadece.length + ' markada'), ' yalnız Ziraat\'in kampanyası var (' + listTxt(sadece, 3) + '); bu avantaj korunabilir.']));
-      const list = op.sort((a, c) => a[0] - c[0]).slice(0, 3).map((x) => x[1]).concat(iyi.slice(0, op.length ? 1 : 2));
-      const box = el('div', 'oneri'); box.appendChild(el('div', 'oh', 'Öneri'));
-      const ul = el('ul');
-      if (list.length) list.forEach((x) => ul.appendChild(x)); else ul.appendChild(el('li', '', 'Bu sektörde belirgin bir açık görünmüyor; mevcut konum korunabilir.'));
-      box.appendChild(ul);
-      if (mass.length < 10) box.appendChild(el('p', 'kutu-not', 'Sektörde 10\'dan az herkese açık kampanya var; öneri sınırlı veriye dayanıyor.'));
-      box.appendChild(el('p', 'kutu-not', 'Öneriler kampanya verisinden otomatik üretilir. Ödül tavanı, tek kampanyada kazanılabilecek en yüksek TL ödüldür. Harcama hacmi, maliyet ve bütçe içermez; ön değerlendirme olarak okunmalıdır.'));
-      kids.push(box);
+    const zpm = marks(v.prev.filter((r) => r.banka === 'Ziraat')), zcm = marks(v.cur.filter((r) => r.banka === 'Ziraat'));
+    const zyeni = [...zcm].filter((m) => !zpm.has(m)).sort(), zcik = [...zpm].filter((m) => !zcm.has(m)).sort();
+    kids.push(el('p', '', 'Ziraat\'te olmayıp en az iki başka bankada kampanyası olan markalar: ' + (eksik.length ? listTxt(eksik.map(([m, b]) => `${m} (${b.size})`), 6) : 'yok') + '.'));
+    if (v.prev.length) {
+      kids.push(bp(PM.a + ' göre Ziraat\'te yeni markalar:', zyeni.length ? listTxt(zyeni, 6) : 'yok'));
+      kids.push(bp(PM.da + ' olup ' + PM.cta + ' Ziraat\'te olmayan markalar:', zcik.length ? listTxt(zcik, 6) : 'yok'));
     }
     kids.push(el('p', 'kutu-not', 'Ziraat payı: sektördeki herkese açık kampanyaların yüzde kaçının Ziraat\'te olduğu (Ziraat kampanyası ÷ tüm bankaların kampanyası). Yalnız herkese açık kampanyalar sayılır. Parantez içi: o markada kampanyası olan banka sayısı. Bu bir kampanya sayısı ve getiri karşılaştırmasıdır, harcama hacmi içermez.'));
     e.replaceChildren(...kids);
