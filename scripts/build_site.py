@@ -21,7 +21,7 @@ def main():
     cur = months[-1]; prev = months[-2] if len(months) > 1 else None
     info = {r['ay']: dict(r) for r in c.execute('select * from snapshots')}
     rows = db.rows_of(c, cur)
-    prows = [{k: r[k] for k in ('sektor', 'banka', 'kitle', 'kapsam', 'marka')} for r in db.rows_of(c, prev)] if prev else []
+    prows = [{k: r[k] for k in ('sektor', 'banka', 'kitle', 'kapsam', 'marka', 'og')} for r in db.rows_of(c, prev)] if prev else []
     cm = AY[int(cur[5:]) - 1]
     if prev:
         pm = AY[int(prev[5:]) - 1]
