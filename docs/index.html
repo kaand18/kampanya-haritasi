@@ -343,6 +343,63 @@
     .sk .main { padding: 20px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
     .sk .stats, .sk .ikili .stats { grid-template-columns: minmax(0, 1fr); }
     .sk .card { padding: 18px; }
+    .sk .main { box-sizing: border-box; width: 100%; }
+  }
+  .sk .nv-t { display: none; }
+  .sk .msort { display: none; }
+  /* ---- yalnız mobil (≤700px): masaüstü görünümü değişmez ---- */
+  @media (max-width: 700px) {
+    .sk .top { gap: 12px; }
+    .sk .rail .logo, .sk .rail .nv, .sk .rail .sep { flex: none; }
+    .sk .rail .logo { display: none; }
+    .sk .rail-in { gap: 2px; }
+    .sk .rail .nv { width: 40px; }
+    .sk .rail .nv.on { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; flex: none; }
+    .sk .rail .nv.on .nv-t { display: inline; font-size: 13px; font-weight: 600; color: var(--color-fg); white-space: nowrap; }
+    .sk .sek-fab { transition: transform .22s ease, opacity .22s ease; }
+    .sk .sek-fab.gizle { transform: translateY(-160%); opacity: 0; pointer-events: none; }
+    .sk .msort { display: flex; gap: 8px; align-items: end; }
+    .sk .msort label { flex: 1; display: grid; gap: 4px; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--color-fg-muted); min-width: 0; }
+    .sk .msort select { width: 100%; box-sizing: border-box; min-height: 40px; font-size: 16px; }
+    .sk .msort button { flex: none; min-height: 40px; padding: 0 12px; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-bg); color: var(--color-fg); font: inherit; font-size: 12px; cursor: pointer; }
+    .sk .top-r { margin-left: 0; width: 100%; }
+    .sk .finder { width: 100%; }
+    .sk .sek-fab { top: 62px; right: max(12px, env(safe-area-inset-right, 0px)); padding: 7px 10px 7px 12px; font-size: 12px; max-width: min(190px, calc(100vw - 24px)); }
+    .sk .sek-fab kbd { display: none; }
+    .sk .finder kbd { display: none; }
+    .sk .card { padding: 14px; gap: 14px; }
+    .sk .ikili .card, .sk .ikili .card.zir { padding: 14px; }
+    .sk .stats, .sk .ikili .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .sk .stats > .stat:first-child { grid-column: 1 / -1; }
+    .sk .stat { padding: 10px 12px; }
+    .sk .ikili { gap: 14px; }
+    /* Banka Özeti: dar etiket sütunu, sabit ilk sütun */
+    .sk #banka-ozeti th.head-cell { min-width: 76px; padding-left: 4px; padding-right: 4px; }
+    .sk #banka-ozeti td, .sk #banka-ozeti th { padding-left: 6px; padding-right: 6px; }
+    .sk #banka-ozeti td.muted { position: sticky; left: 0; z-index: 1; background: var(--color-panel); min-width: 84px; max-width: 92px; font-size: 12px; line-height: 1.3; }
+    .sk #banka-ozeti .lg.big { width: 44px; height: 44px; }
+    /* banka seçici ve kutular */
+    .sk .picker { gap: 6px; }
+    .sk .pk { width: calc((100% - 18px) / 4); min-width: 0; padding: 8px 2px; font-size: 11px; }
+    .sk .pk img { width: 34px; height: 34px; }
+    .sk .bbox { padding: 12px; }
+    /* Tüm Kampanyalar ve Müşteri Kazanım: tablo yerine kart listesi */
+    .sk .fbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    .sk .fbar label:nth-child(n+3) { grid-column: 1 / -1; }
+    .sk .fbar select, .sk .fbar input[type=search] { width: 100%; box-sizing: border-box; min-height: 40px; font-size: 16px; }
+    .sk .seg { display: flex; overflow-x: auto; max-width: 100%; }
+    .sk .seg button { flex: none; white-space: nowrap; padding: 8px 12px; }
+    .sk #tum .wrap, .sk #yeni-musteri .wrap { overflow: visible; max-height: none; border: 0; }
+    .sk #tum table, .sk #tum tbody, .sk #yeni-musteri table, .sk #yeni-musteri tbody { display: block; width: 100%; }
+    .sk #tum thead, .sk #yeni-musteri thead { display: none; }
+    .sk #tum tbody tr, .sk #yeni-musteri tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; padding: 12px; margin-bottom: 10px; border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-raised); }
+    .sk #tum tbody td, .sk #yeni-musteri tbody td { display: block; padding: 0; border: 0; min-width: 0 !important; background: none; text-align: left; white-space: normal; font-size: 12px; }
+    .sk #tum tbody td[data-l]::before, .sk #yeni-musteri tbody td[data-l]::before { content: attr(data-l); display: block; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-fg-muted); }
+    .sk #tum tbody td:nth-child(2), .sk #yeni-musteri tbody td:nth-child(2) { grid-column: 1 / -1; order: -1; font-size: 14px; line-height: 1.4; margin-bottom: 4px; }
+    .sk #tum tbody td:nth-child(1), .sk #yeni-musteri tbody td:nth-child(1) { grid-column: 1 / -1; margin-bottom: 2px; }
+    .sk #tum tbody td:nth-child(2)::before, .sk #yeni-musteri tbody td:nth-child(2)::before, .sk #tum tbody td:nth-child(1)::before, .sk #yeni-musteri tbody td:nth-child(1)::before { content: none; }
+    .sk #tum tbody td.n, .sk #yeni-musteri tbody td.n { text-align: left; }
+    .sk #tum tbody tr.zir, .sk #yeni-musteri tbody tr.zir { background: var(--accent-soft); border-color: var(--accent-line); }
   }
   @media (prefers-reduced-motion: reduce) { .sk *, .sk *::before, .sk *::after { transition: none !important; animation: none !important; } .sk .card:hover, .sk .stat:hover, .sk .pk:hover, .sk .tile:hover { transform: none; } }
 
@@ -407,6 +464,7 @@
       <label>Ödül türü<div class="seg" data-draw="f-odul"></div></label>
       <label>Ara<input type="search" id="f-q" placeholder="Kampanya veya marka" aria-label="Ara"></label>
     </div>
+    <div class="msort"><label>Sırala<select id="m-sort" class="dash-select" aria-label="Sırala"></select></label><button type="button" id="m-dir" aria-label="Sıra yönü"></button></div>
     <p class="muted" data-draw="kampanya-sayi">—</p>
     <div class="wrap tall">
       <table data-source="kampanyalar">
@@ -742,6 +800,14 @@ const LOGO = {"Vakıfbank": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAA
     });
     e.replaceChildren(tr);
   });
+  (() => {
+    const sel = document.getElementById('m-sort'), db = document.getElementById('m-dir'); if (!sel || !db) return;
+    COLS.forEach(([lab, key]) => { const o = el('option', '', lab); o.value = key; sel.appendChild(o); });
+    const sync = () => { sel.value = ST.sort; db.textContent = ST.dir > 0 ? '▲ Artan' : '▼ Azalan'; };
+    sel.onchange = () => { const c = COLS.find((x) => x[1] === sel.value); ST.sort = sel.value; ST.dir = c && c[2] ? -1 : 1; sync(); dash.draw('kampanya-baslik-satiri'); dash.draw('kampanya-tablo'); };
+    db.onclick = () => { ST.dir = -ST.dir; sync(); dash.draw('kampanya-baslik-satiri'); dash.draw('kampanya-tablo'); };
+    sync();
+  })();
   const sv = (r, k) => (k === 'tip' ? tipOf(r) : k === 'mo' ? maxOdul(r) : r[k]);
   dash.draw('kampanya-tablo', (e) => {
     const k = ST.sort, d = ST.dir;
@@ -758,6 +824,7 @@ const LOGO = {"Vakıfbank": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAA
       td(tr, tipOf(r)); td(tr, r.odul || dash_);
       td(tr, r.ts ? r.ts : dash_, 'n'); td(tr, gOf(r) || dash_, 'n'); td(tr, maxOdul(r) ? tl(maxOdul(r)) : dash_, 'n'); td(tr, r.gt ? tl(r.gt) : dash_, 'n');
       td(tr, r.kitle); td(tr, r.bitis || dash_);
+      COLS.forEach(([lab], i) => { tr.children[i].dataset.l = lab; });
       return tr;
     }));
   });
@@ -778,6 +845,7 @@ const LOGO = {"Vakıfbank": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAA
       const c1 = el('td'); c1.appendChild(link(r)); c1.style.minWidth = '260px'; tr.appendChild(c1);
       td(tr, r.sektor); td(tr, barem(r) || r.odul || dash_); td(tr, gOf(r) || dash_, 'n');
       td(tr, r.bitis || (r.sz ? 'Süresiz' : 'Belirtilmemiş'));
+      ['Banka', 'Kampanya', 'Sektör', 'Ödül ve koşul', 'Birim getiri', 'Bitiş'].forEach((lab, i) => { tr.children[i].dataset.l = lab; });
       return tr;
     }));
   });
@@ -922,14 +990,16 @@ const LOGO = {"Vakıfbank": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAA
     document.getElementById('sek-ac').onclick = openP;
     const fab = document.getElementById('sek-fab'); fab.onclick = openP;
     const top = document.querySelector('header.top');
-    const sync = () => { const r = top.getBoundingClientRect(); fab.classList.toggle('on', r.bottom < 0); };
+    let lastY = window.scrollY;
+    const sync = () => { const r = top.getBoundingClientRect(); fab.classList.toggle('on', r.bottom < 0); const y = window.scrollY; if (Math.abs(y - lastY) > 6) { fab.classList.toggle('gizle', y > lastY); lastY = y; } };
     window.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync); sync();
   })();
   // ---- kenar çubuğu (simge menüsü) ----
   const NAV = [['ay-ozet', 'Genel Durum', 'layout-dashboard'], ['banka-ozeti', 'Banka Özeti', 'landmark'], ['banka-bazinda', 'Banka Bazında Kampanyalar', 'building-2'], ['tum', 'Tüm Kampanyalar', 'list'], ['yeni-musteri', 'Müşteri Kazanım Kampanyaları', 'user-plus']];
+  const SHORT = { 'ay-ozet': 'Genel', 'banka-ozeti': 'Özet', 'banka-bazinda': 'Bankalar', 'tum': 'Tümü', 'yeni-musteri': 'Kazanım' };
   ST.nav = 'ay-ozet';
   dash.draw('rail', (e) => {
-    e.replaceChildren(...NAV.map(([id, t, ic]) => { const bt = el('button', 'nv' + (ST.nav === id ? ' on' : '')); bt.type = 'button'; bt.setAttribute('aria-label', t); bt.setAttribute('data-tip', t); if (ST.nav === id) bt.setAttribute('aria-current', 'true'); bt.appendChild(IC(ic)); bt.onclick = () => { ST.nav = id; dash.draw('rail'); const x = document.getElementById(id); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; return bt; }));
+    e.replaceChildren(...NAV.map(([id, t, ic]) => { const bt = el('button', 'nv' + (ST.nav === id ? ' on' : '')); bt.type = 'button'; bt.setAttribute('aria-label', t); bt.setAttribute('data-tip', t); if (ST.nav === id) bt.setAttribute('aria-current', 'true'); bt.appendChild(IC(ic)); bt.appendChild(el('span', 'nv-t', SHORT[id])); bt.onclick = () => { ST.nav = id; dash.draw('rail'); const x = document.getElementById(id); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; return bt; }));
   });
   window.addEventListener('scroll', () => { let cur = NAV[0][0]; NAV.forEach(([id]) => { const x = document.getElementById(id); if (x && x.getBoundingClientRect().top <= 160) cur = id; }); if (cur !== ST.nav) { ST.nav = cur; dash.draw('rail'); } }, { passive: true });
 
