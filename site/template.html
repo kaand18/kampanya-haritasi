@@ -962,7 +962,9 @@ const dash = (() => {
     st.appendChild(stat('Ziraat Kampanyası', nf(zall.length), v.prev.length ? `${PM.ad} ${zallp.length} (${dl(zall.length, zallp.length)})` : PM.da + ' yok', zall.length >= zallp.length ? 'up' : 'down', 'badge-check', null, kirilim(zall)));
     st.appendChild(stat('Ziraat Payı', pf(Math.round(10 * pay) / 10), (payP == null ? '' : `${PM.ad} ${pf(Math.round(10 * payP) / 10)} · `) + `kampanya sayısında ${sira}. sırada`, undefined, 'chart-pie'));
     st.appendChild(stat('Medyan Getiri: Ziraat', gz == null ? dash_ : pf(Math.round(10 * gz) / 10), '', undefined, 'trending-up', null, medTag(med2(zp.filter((r) => r.og != null).map((r) => r.og)))));
-    st.appendChild(stat('Kampanyalı Marka: Ziraat / Diğer Bankalar', `${zm.size} / ${diger.size}`, '', undefined, 'layers'));
+    { const T = ['Taksit', 'Puan', 'İndirim/İade'], cn = (t) => zall.filter((r) => r.odul === t).length, oc = T.map((t) => [cn(t), t === 'İndirim/İade' ? 'İndirim' : t]), dg = zall.length - oc.reduce((x, y) => x + y[0], 0); if (dg) oc.push([dg, 'Diğer']);
+      const top = oc.slice().sort((x, y) => y[0] - x[0])[0];
+      st.appendChild(stat('Ödül Türü', zall.length ? pf(Math.round(100 * top[0] / zall.length)) : dash_, zall.length ? top[1] + ' ağırlıklı' : '', undefined, 'layers', null, oc.map(([n, l]) => [nf(n), l]))); }
     const kids = [st];
     const zpm = marks(v.prev.filter((r) => r.banka === 'Ziraat')), zcm = marks(v.cur.filter((r) => r.banka === 'Ziraat'));
     const zyeni = [...zcm].filter((m) => !zpm.has(m)).sort(), zcik = [...zpm].filter((m) => !zcm.has(m)).sort();
