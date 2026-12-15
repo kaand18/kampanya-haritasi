@@ -245,8 +245,8 @@
   .sk .nbox .nt { margin: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.4; color: var(--color-fg-muted); }
   .sk .nbox .nt b { font-weight: 600; color: var(--color-fg); min-width: 0; }
   .sk .nbox .nn { flex: none; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-variant-numeric: tabular-nums; }
-  .sk .nbox .nch { display: flex; flex-wrap: wrap; gap: 5px; }
-  .sk .nbox .nc { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); }
+  .sk .nbox .nch { display: flex; flex-wrap: nowrap; gap: 5px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .sk .nbox .nc { flex: none; white-space: nowrap; font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); }
   .sk .nbox .nc i { font-style: normal; color: var(--color-fg-muted); margin-left: 5px; }
   .sk .nbox .nm { font-size: 12px; color: var(--color-fg-muted); padding: 2px 4px; }
   .sk .stat .st-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
@@ -914,7 +914,7 @@ const dash = (() => {
     l.appendChild(el('span', 'car', '▸')); l.appendChild(document.createTextNode(lab)); t.appendChild(l); t.appendChild(el('span', 'nn', String(items.length))); d.appendChild(t);
     const c = el('div', 'nch');
     if (!items.length) c.appendChild(el('span', 'nm', '-'));
-    else { items.slice(0, n).forEach((x) => { const e = el('span', 'nc', Array.isArray(x) ? x[0] : x); if (Array.isArray(x)) e.appendChild(el('i', '', String(x[1]))); c.appendChild(e); }); if (items.length > n) c.appendChild(el('span', 'nm', '+' + (items.length - n))); }
+    else items.forEach((x) => { const e = el('span', 'nc', Array.isArray(x) ? x[0] : x); if (Array.isArray(x)) e.appendChild(el('i', '', String(x[1]))); c.appendChild(e); });
     d.appendChild(c); return d;
   };
   const kirilim = (rows) => { const ok2 = rows.filter((r) => tgs(r).indexOf('Müşteri Kazanım') < 0), dg = ok2.filter((r) => tgs(r).length).length, mkn = ok2.filter((r) => !tgs(r).length && r.kapsam === 'Marka').length; return [[nf(mkn), 'Marka'], [nf(ok2.length - dg - mkn), 'Sektör'], [nf(dg), 'Diğer']]; };
@@ -945,7 +945,7 @@ const dash = (() => {
   dash.draw('sag-baslik', (e) => { e.textContent = 'Ziraat Bankası\'nın Durumu'; });
   dash.draw('sag-icerik', (e) => {
     const v = ayVeri(); if (!v) { e.replaceChildren(el('p', 'muted', '—')); return; }
-    const mass = v.cur.filter((r) => r.kitle === 'Genel kitle'), pm = v.prev.filter((r) => r.kitle === 'Genel kitle');
+    const mass = v.cur, pm = v.prev;
     const zr = mass.filter((r) => r.banka === 'Ziraat'), dr = mass.filter((r) => r.banka !== 'Ziraat');
     const zp = pm.filter((r) => r.banka === 'Ziraat');
     const zall = v.cur.filter((r) => r.banka === 'Ziraat'), zallp = v.prev.filter((r) => r.banka === 'Ziraat');
@@ -972,7 +972,7 @@ const dash = (() => {
       kids.push(nbox(PM.a + ' Göre Ziraat\'te Yeni Markalar', zyeni, 6));
       kids.push(nbox(PM.da + ' Olup ' + PM.cta + ' Ziraat\'te Olmayan Markalar', zcik, 6));
     }
-    { const n = el('p', 'kutu-not'); n.appendChild(el('strong', '', 'Ziraat Payı:')); n.appendChild(document.createTextNode(' Sektördeki mass kampanyaların yüzde kaçının Ziraat\'te olduğunu gösterir.')); kids.push(n); }
+    { const n = el('p', 'kutu-not'); n.appendChild(el('strong', '', 'Ziraat Payı:')); n.appendChild(document.createTextNode(' Sektördeki kampanyaların (Müşteri Kazanım hariç) yüzde kaçının Ziraat\'te olduğunu gösterir.')); kids.push(n); }
     e.replaceChildren(...kids);
   });
   // ---- sektör paleti: açma, süzme, klavye ----
