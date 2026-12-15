@@ -63,7 +63,7 @@
   .sk .kutu-h { margin: var(--cds-gap-md) 0 var(--cds-gap-sm); }
   .sk .sbox .empty { padding: 8px 0; }
   .sk .card.off { height: auto; }
-  .sk .blk { display: grid; gap: 6px; }
+  .sk .blk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .sk .list { display: grid; }
   .sk .li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 7px 0; border-bottom: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); }
   .sk .li-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -236,7 +236,8 @@
   .sk .stat .lab { font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--color-fg-muted); line-height: 1.3; }
   .sk .stat b { font-size: clamp(18px, 1.8vw, 24px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; overflow-wrap: anywhere; }
   .sk .stat b .bar { color: var(--accent); opacity: .7; font-weight: 400; }
-  .sk .nbox { background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 8px 12px; display: grid; gap: 8px; min-width: 0; }
+  .sk .nbox { background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 8px 12px; display: block; min-width: 0; max-width: 100%; overflow: hidden; }
+  .sk .nbox::details-content { min-width: 0; max-width: 100%; }
   .sk .nbox > summary { list-style: none; cursor: pointer; }
   .sk .nbox > summary::-webkit-details-marker { display: none; }
   .sk .nbox .car { display: inline-block; width: 1em; color: var(--color-fg-muted); transition: transform .15s; }
