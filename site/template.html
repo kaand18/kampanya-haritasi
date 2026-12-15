@@ -236,8 +236,6 @@
   .sk .stat .lab { font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--color-fg-muted); line-height: 1.3; }
   .sk .stat b { font-size: clamp(18px, 1.8vw, 24px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; overflow-wrap: anywhere; }
   .sk .stat b .bar { color: var(--accent); opacity: .7; font-weight: 400; }
-  .sk .stat .st-row.rc { flex-direction: column; align-items: stretch; gap: 8px; }
-  .sk .stat .st-tags.c2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .sk .nbox { background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 8px 12px; display: block; min-width: 0; max-width: 100%; overflow: hidden; }
   .sk .nbox::details-content { min-width: 0; max-width: 100%; }
   .sk .nbox > summary { list-style: none; cursor: pointer; }
@@ -898,7 +896,7 @@ const dash = (() => {
       ft = f;
     }
     if (side) {
-      const row = el('div', 'st-row' + (side.cols ? ' rc' : '')), left = el('div', 'st-left'), g = el('div', 'st-tags' + (side.cols ? ' c2' : '')), tg = (a, i) => { const s = el('span', 'st-tag' + (i === 0 && side.length > 1 ? ' mk' : '')); if (a[2]) { s.appendChild(document.createTextNode(a[1] + ' ')); s.appendChild(el('strong', '', a[0])); } else { s.appendChild(el('strong', '', a[0])); s.appendChild(document.createTextNode(' ' + a[1])); } return s; };
+      const row = el('div', 'st-row'), left = el('div', 'st-left'), g = el('div', 'st-tags'), tg = (a, i) => { const s = el('span', 'st-tag' + (i === 0 && side.length > 1 ? ' mk' : '')); if (a[2]) { s.appendChild(document.createTextNode(a[1] + ' ')); s.appendChild(el('strong', '', a[0])); } else { s.appendChild(el('strong', '', a[0])); s.appendChild(document.createTextNode(' ' + a[1])); } return s; };
       left.appendChild(b); if (ft) left.appendChild(ft); side.forEach((a, i) => g.appendChild(tg(a, i))); row.append(left, g); d.appendChild(row);
     } else { d.appendChild(b); if (ft) d.appendChild(ft); }
     if (extra) d.appendChild(el('div', 'st-ek', extra));
@@ -963,11 +961,11 @@ const dash = (() => {
     const sadece = [...zm].filter((m) => !diger.has(m));
     const st = el('div', 'stats');
     st.appendChild(stat('Ziraat Kampanyası', nf(zall.length), v.prev.length ? `${PM.ad} ${zallp.length} (${dl(zall.length, zallp.length)})` : PM.da + ' yok', zall.length >= zallp.length ? 'up' : 'down', 'badge-check', null, kirilim(zall)));
-    st.appendChild(stat('Ziraat Payı', pf(Math.round(10 * pay) / 10), (payP == null ? '' : `${PM.ad} ${pf(Math.round(10 * payP) / 10)} · `) + `kampanya sayısında ${sira}. sırada`, undefined, 'chart-pie'));
-    st.appendChild(stat('Medyan Getiri: Ziraat', gz == null ? dash_ : pf(Math.round(10 * gz) / 10), '', undefined, 'trending-up', null, medTag(med2(zp.filter((r) => r.og != null).map((r) => r.og)))));
     { const T = ['Taksit', 'Puan', 'İndirim/İade'], cn = (t) => zall.filter((r) => r.odul === t).length, oc = T.map((t) => [cn(t), t === 'İndirim/İade' ? 'İndirim' : t]), dg = zall.length - oc.reduce((x, y) => x + y[0], 0); if (dg) oc.push([dg, 'Diğer']);
       const top = oc.slice().sort((x, y) => y[0] - x[0])[0];
-      st.appendChild(stat('Ödül Türü', zall.length ? pf(Math.round(100 * top[0] / zall.length)) : dash_, zall.length ? top[1] + ' ağırlıklı' : '', undefined, 'layers', null, Object.assign(oc.map(([n, l]) => [nf(n), l]), { cols: true }))); }
+      st.appendChild(stat('Ödül Türü', zall.length ? pf(Math.round(100 * top[0] / zall.length)) : dash_, zall.length ? top[1] + ' ağırlıklı' : '', undefined, 'layers', null, oc.map(([n, l]) => [nf(n), l]))); }
+    st.appendChild(stat('Ziraat Payı', pf(Math.round(10 * pay) / 10), (payP == null ? '' : `${PM.ad} ${pf(Math.round(10 * payP) / 10)} · `) + `kampanya sayısında ${sira}. sırada`, undefined, 'chart-pie'));
+    st.appendChild(stat('Medyan Getiri: Ziraat', gz == null ? dash_ : pf(Math.round(10 * gz) / 10), '', undefined, 'trending-up', null, medTag(med2(zp.filter((r) => r.og != null).map((r) => r.og)))));
     const kids = [st];
     const zpm = marks(v.prev.filter((r) => r.banka === 'Ziraat')), zcm = marks(v.cur.filter((r) => r.banka === 'Ziraat'));
     const zyeni = [...zcm].filter((m) => !zpm.has(m)).sort(), zcik = [...zpm].filter((m) => !zcm.has(m)).sort();
