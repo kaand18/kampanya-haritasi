@@ -19,3 +19,8 @@ Kullanıcı Claude Code sohbetinde "X ayı verilerini çek" der. Akış:
    `python3 scripts/build_site.py`, sonra `git add -A && git commit && git push`. Site GitHub Pages'ten birkaç dakikada güncellenir.
 
 Kural: kullanıcı onaylamadan push yapılmaz.
+
+## Çekim rehberi ve giriş ekranı
+- Her bankanın nasıl çekildiği: `BANKA_CEKIM_REHBERI.md`.
+- Site giriş ekranlıdır: `build_site.py` ana script bloğunu `kullanici:sifre` ile AES-GCM şifreler (`scripts/encrypt_payload.js`, Node gerekir).
+  Giriş bilgisi `scripts/giris.local` dosyasındadır (git'e girmez) ya da `KAMPANYA_GIRIS` ortam değişkeniyle verilir. Dosya yoksa derleme durur.
