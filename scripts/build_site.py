@@ -18,24 +18,47 @@ def esc(t): return t.replace('</', '<\\/')
 GIRIS_HTML = """<style>
   body.kilitli .sk { display: none; }
   body:not(.kilitli) #giris { display: none; }
-  #giris { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: #0B1120; color: #E6EBF5; font-family: 'Inter', system-ui, sans-serif; z-index: 99; }
-  #giris form { width: min(360px, 100%); display: grid; gap: 14px; padding: 28px; border-radius: 14px; background: #111A2E; border: 1px solid #1F2B46; box-shadow: 0 18px 40px -16px rgba(2,6,23,.9); }
-  #giris h1 { margin: 0; font-size: 20px; font-weight: 600; }
-  #giris p { margin: 0; font-size: 13px; color: #8D9AB3; }
-  #giris label { display: grid; gap: 6px; font-size: 13px; color: #8D9AB3; }
-  #giris input { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 8px; border: 1px solid #1F2B46; background: #0F1A30; color: #E6EBF5; }
-  #giris input:focus-visible { outline: 2px solid #14B8A6; outline-offset: 1px; }
-  #giris button { font: inherit; font-weight: 600; padding: 11px; border: 0; border-radius: 8px; background: #14B8A6; color: #04201C; cursor: pointer; }
-  #giris button:disabled { opacity: .6; cursor: wait; }
-  #giris .hata { min-height: 18px; font-size: 13px; color: #F87171; }
+  #giris { position: fixed; inset: 0; z-index: 99; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: #F3F6FB; color: #0F172A; font-family: 'Inter', system-ui, sans-serif; overflow: auto; }
+  #giris .sol { position: relative; overflow: hidden; background: #0F2A33; color: #E6F4F2; padding: 48px; display: grid; align-content: space-between; gap: 32px; }
+  #giris .sol::after { content: ""; position: absolute; right: -120px; top: -120px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, rgba(20,184,166,.35), transparent 65%); }
+  #giris .logo { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,.1); color: #5EEAD4; display: grid; place-items: center; }
+  #giris .logo svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #giris .sol h2 { margin: 0; font-size: 30px; font-weight: 600; line-height: 1.2; max-width: 15ch; text-wrap: balance; }
+  #giris .sol .orta { position: relative; z-index: 1; display: grid; gap: 12px; }
+  #giris .sol .orta p { margin: 0; opacity: .75; max-width: 38ch; }
+  #giris .ist { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  #giris .ist div { border-top: 1px solid rgba(255,255,255,.18); padding-top: 10px; }
+  #giris .ist b { display: block; font-size: 20px; font-weight: 600; }
+  #giris .ist span { font-size: 12px; opacity: .75; }
+  #giris .sag { display: grid; place-items: center; padding: 32px 16px; }
+  #giris form { width: min(340px, 100%); display: grid; gap: 14px; }
+  #giris h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  #giris .alt { margin: 0; font-size: 13px; color: #586882; }
+  #giris label { display: grid; gap: 6px; font-size: 13px; color: #586882; }
+  #giris input { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 8px; border: 1px solid #E1E7F0; background: #fff; color: #0F172A; }
+  #giris input:focus-visible { outline: 2px solid #0D9488; outline-offset: 1px; }
+  #giris .pw { position: relative; display: block; }
+  #giris .pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #586882; font: inherit; font-size: 12px; padding: 6px 8px; cursor: pointer; }
+  #giris .gir { font: inherit; font-weight: 600; padding: 11px; border: 0; border-radius: 8px; background: #0D9488; color: #fff; cursor: pointer; }
+  #giris .gir:hover { background: #0B7A70; }
+  #giris .gir:disabled { opacity: .6; cursor: wait; }
+  #giris .hata { min-height: 18px; font-size: 13px; color: #B91C1C; }
+  @media (max-width: 760px) { #giris { grid-template-columns: 1fr; grid-auto-rows: min-content; } #giris .sol { padding: 28px; } #giris .sol h2 { font-size: 24px; } }
 </style>
-<div id="giris"><form id="giris-f" autocomplete="off">
-  <h1>Sektör Kampanya Haritası</h1><p>Devam etmek için giriş yapın.</p>
-  <label>Kullanıcı adı<input id="giris-u" name="u" autocomplete="username" required autofocus></label>
-  <label>Şifre<input id="giris-p" name="p" type="password" autocomplete="current-password" required></label>
-  <div class="hata" id="giris-h" role="alert"></div>
-  <button type="submit" id="giris-b">Giriş</button>
-</form></div>
+<div id="giris">
+  <div class="sol">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></div>
+    <div class="orta"><h2>Rakip kampanyalar tek bakışta.</h2><p>Sektör, marka ve banka bazında kampanya karşılaştırması.</p></div>
+    <div class="ist"><div><b>8</b><span>Banka</span></div><div><b>__AYKISA__</b><span>Veri dönemi</span></div><div><b>Bireysel</b><span>Kredi kartı</span></div></div>
+  </div>
+  <div class="sag"><form id="giris-f" autocomplete="off">
+    <div><h1>Giriş yap</h1><p class="alt">Kullanıcı bilgilerinizi girin.</p></div>
+    <label>Kullanıcı adı<input id="giris-u" name="u" autocomplete="username" required autofocus></label>
+    <label>Şifre<span class="pw"><input id="giris-p" name="p" type="password" autocomplete="current-password" required><button type="button" id="giris-g">Göster</button></span></label>
+    <div class="hata" id="giris-h" role="alert"></div>
+    <button type="submit" class="gir" id="giris-b">Giriş</button>
+  </form></div>
+</div>
 <script>
 document.body.classList.add('kilitli');
 (function () {
@@ -47,6 +70,7 @@ document.body.classList.add('kilitli');
     const s = document.createElement('script'); s.textContent = new TextDecoder().decode(pt);
     document.body.classList.remove('kilitli'); document.body.appendChild(s);
   }
+  document.getElementById('giris-g').onclick = function () { const i = document.getElementById('giris-p'); i.type = i.type === 'password' ? 'text' : 'password'; this.textContent = i.type === 'password' ? 'Göster' : 'Gizle'; };
   const f = document.getElementById('giris-f'), h = document.getElementById('giris-h'), b = document.getElementById('giris-b');
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault(); h.textContent = ''; b.disabled = true;
@@ -60,7 +84,7 @@ document.body.classList.add('kilitli');
 })();
 </script>"""
 
-def sifrele(t):
+def sifrele(t, ay='', aykisa=''):
     """Ana <script> bloğunu kullanıcı adı:şifre ile şifreler (AES-GCM); sayfa girişsiz okunamaz."""
     gp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'giris.local')
     secret = os.environ.get('KAMPANYA_GIRIS') or (open(gp, encoding='utf-8').read().strip() if os.path.exists(gp) else '')
@@ -70,7 +94,7 @@ def sifrele(t):
     here = os.path.dirname(os.path.abspath(__file__))
     out = subprocess.run(['node', os.path.join(here, 'encrypt_payload.js')], input=json.dumps({'plain': plain, 'secret': secret}),
                          capture_output=True, text=True, check=True).stdout
-    return t[:i] + GIRIS_HTML.replace('__PAYLOAD__', out) + t[j + 9:]
+    return t[:i] + GIRIS_HTML.replace('__PAYLOAD__', out).replace('__AYKISA__', aykisa).replace('__AY__', ay) + t[j + 9:]
 
 def main():
     c = db.connect()
@@ -95,9 +119,9 @@ def main():
     data = 'const __D = {kampanyalar: %s, onceki_ay: %s};' % (esc(json.dumps(rows, ensure_ascii=False)), esc(json.dumps(prows, ensure_ascii=False)))
     t = t.replace('/*PM*/', 'const PM = %s;' % json.dumps(PM, ensure_ascii=False)).replace('/*DATA*/', data)
     t = t.replace('/*LOGOS*/', 'const LOGO = ' + esc(logos) + ';')
-    t = t.replace('__TARIH__', tr_tarih(info[cur]['cekim_tarihi'])).replace('__BANKA__', str(banka))
+    t = t.replace('__AY__', f'{cm} {cur[:4]}').replace('__BANKA__', str(banka))
     assert '/*' not in t.split('<script>')[1][:200] or True
-    t = sifrele(t)
+    t = sifrele(t, f'{cm} {cur[:4]}', f'{cm[:3]} {cur[2:4]}')
     out = os.path.join(root, 'docs', 'index.html')
     open(out, 'w', encoding='utf-8').write(t)
     open(os.path.join(root, 'docs', '.nojekyll'), 'w').close()
